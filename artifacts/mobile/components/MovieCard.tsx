@@ -22,10 +22,11 @@ import type { Movie } from "@/types/movie";
 
 interface Props {
   movie: Movie;
+  width?: number;
   style?: object;
 }
 
-export function MovieCard({ movie, style }: Props) {
+export function MovieCard({ movie, width, style }: Props) {
   const colors = useColors();
   const router = useRouter();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -57,7 +58,7 @@ export function MovieCard({ movie, style }: Props) {
   const queued = isInWatchlist(movie.id);
 
   return (
-    <Animated.View style={[animatedStyle, style]}>
+    <Animated.View style={[width !== undefined && { width }, animatedStyle, style]}>
       <Pressable onPress={handlePress}>
         <View
           style={[

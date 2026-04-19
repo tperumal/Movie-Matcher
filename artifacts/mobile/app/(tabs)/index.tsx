@@ -27,6 +27,7 @@ import { useColors } from "@/hooks/useColors";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const FEATURED_CARD_WIDTH = SCREEN_WIDTH - 48;
+const POSTER_CARD_WIDTH = 140;
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -99,7 +100,7 @@ export default function HomeScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingLeft: 24, gap: 16 }}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <MovieCard movie={item} />}
+          renderItem={({ item }) => <MovieCard movie={item} width={POSTER_CARD_WIDTH} />}
         />
 
         {/* Browse by genre */}
@@ -130,7 +131,7 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingLeft: 24, gap: 16 }}
               keyExtractor={(item) => item.id}
-              renderItem={({ item }) => <MovieCard movie={item} />}
+              renderItem={({ item }) => <MovieCard movie={item} width={POSTER_CARD_WIDTH} />}
             />
           </>
         )}
@@ -146,7 +147,7 @@ export default function HomeScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingLeft: 24, gap: 16 }}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <MovieCard movie={item} />}
+          renderItem={({ item }) => <MovieCard movie={item} width={POSTER_CARD_WIDTH} />}
         />
       </ScrollView>
     </View>
