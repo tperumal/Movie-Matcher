@@ -22,7 +22,7 @@ export default function AccountScreen() {
   const { user } = useUser();
 
   if (!isLoaded) return null;
-  if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
+  if (!isSignedIn) return <Redirect href="/(auth)/welcome" />;
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -42,7 +42,7 @@ export default function AccountScreen() {
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace("/(auth)/sign-in");
+    router.replace("/(auth)/welcome");
   };
 
   return (

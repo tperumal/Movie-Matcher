@@ -12,7 +12,7 @@ export default function TabLayout() {
   const { isLoaded, isSignedIn } = useAuth();
 
   if (!isLoaded) return null;
-  if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
+  if (!isSignedIn) return <Redirect href="/(auth)/welcome" />;
 
   return (
     <Tabs
