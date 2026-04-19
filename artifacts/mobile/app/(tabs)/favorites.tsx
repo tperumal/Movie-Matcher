@@ -3,6 +3,7 @@ import React from "react";
 import {
   FlatList,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MovieCard } from "@/components/MovieCard";
 import { useFavorites } from "@/context/FavoritesContext";
 import { useColors } from "@/hooks/useColors";
+import { shareList } from "@/utils/share";
 
 export default function FavoritesScreen() {
   const colors = useColors();
@@ -27,27 +29,39 @@ export default function FavoritesScreen() {
         style={[
           styles.header,
           {
-            paddingTop: topPad + 16,
+            paddingTop: topPad + 20,
             borderBottomColor: colors.border,
           },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>Favorites</Text>
+        <Text style={[styles.kicker, { color: colors.foreground }]}>SECTION IV</Text>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, { color: colors.foreground }]}>Favorites.</Text>
+          {favorites.length > 0 && (
+            <Pressable
+              onPress={() => shareList("Favorites", favorites)}
+              style={[styles.shareBtn, { borderColor: colors.border }]}
+              hitSlop={8}
+            >
+              <Ionicons name="share-outline" size={16} color={colors.foreground} />
+              <Text style={[styles.shareText, { color: colors.foreground }]}>Share</Text>
+            </Pressable>
+          )}
+        </View>
         {favorites.length > 0 && (
           <Text style={[styles.count, { color: colors.mutedForeground }]}>
-            {favorites.length} saved
+            {favorites.length} {favorites.length === 1 ? "title" : "titles"} saved
           </Text>
         )}
       </View>
 
       {favorites.length === 0 ? (
         <View style={styles.empty}>
-          <Ionicons name="heart-outline" size={56} color={colors.mutedForeground} />
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-            No favorites yet
+            Nothing saved yet.
           </Text>
           <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-            Tap the heart on any movie to save it here
+            Tap the heart on any film to keep it here.
           </Text>
         </View>
       ) : (
@@ -57,7 +71,7 @@ export default function FavoritesScreen() {
           numColumns={2}
           contentContainerStyle={[
             styles.grid,
-            { paddingBottom: 100 + bottomPad },
+            { paddingBottom: 110 + bottomPad },
           ]}
           columnWrapperStyle={styles.row}
           showsVerticalScrollIndicator={false}
@@ -73,27 +87,54 @@ export default function FavoritesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 0.5,
+    paddingHorizontal: 24,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+  },
+  kicker: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2.5,
+    marginBottom: 4,
+  },
+  titleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
   },
   title: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
-    marginBottom: 2,
+    fontSize: 56,
+    fontFamily: "Fraunces_900Black",
+    letterSpacing: -2,
+    lineHeight: 60,
+  },
+  shareBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    marginBottom: 8,
+  },
+  shareText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
   count: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
+    marginTop: 6,
   },
   grid: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 12,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    gap: 20,
   },
   row: {
-    gap: 12,
+    gap: 16,
     justifyContent: "space-between",
   },
   empty: {
@@ -101,17 +142,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 40,
-    gap: 12,
+    gap: 10,
     paddingBottom: 80,
   },
   emptyTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontSize: 28,
+    fontFamily: "Fraunces_700Bold",
+    letterSpacing: -0.5,
+    textAlign: "center",
   },
   emptyText: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
-    lineHeight: 20,
+    lineHeight: 22,
   },
 });

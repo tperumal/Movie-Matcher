@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -44,37 +45,41 @@ export default function HomeScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 100 + bottomPad }}
+        contentContainerStyle={{ paddingBottom: 110 + bottomPad }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={[styles.header, { paddingTop: topPad + 16 }]}>
-          <View>
-            <Text style={[styles.greeting, { color: colors.mutedForeground }]}>
-              Good evening
-            </Text>
-            <Text style={[styles.appName, { color: colors.primary }]}>CineMatch</Text>
+        {/* Masthead */}
+        <View style={[styles.masthead, { paddingTop: topPad + 24, borderBottomColor: colors.border }]}>
+          <View style={styles.mastheadTop}>
+            <Text style={[styles.kicker, { color: colors.foreground }]}>EST. 2026</Text>
+            <Text style={[styles.kicker, { color: colors.foreground }]}>VOL. I</Text>
           </View>
-          <Pressable
-            style={[styles.searchBtn, { backgroundColor: colors.secondary, borderColor: colors.border }]}
-            onPress={() => router.push("/(tabs)/search")}
-          >
-            <Text style={[styles.searchText, { color: colors.mutedForeground }]}>
-              Search movies...
-            </Text>
-          </Pressable>
+          <Text style={[styles.wordmark, { color: colors.foreground }]}>B24</Text>
+          <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
+            A curated catalog of essential cinema.
+          </Text>
         </View>
+
+        <Pressable
+          style={[styles.searchBtn, { borderColor: colors.border }]}
+          onPress={() => router.push("/(tabs)/search")}
+        >
+          <Ionicons name="search" size={16} color={colors.foreground} />
+          <Text style={[styles.searchText, { color: colors.foreground }]}>
+            Search the catalog
+          </Text>
+        </Pressable>
 
         {/* Featured */}
         <SectionHeader
           title="Critically Acclaimed"
-          subtitle="Highest rated films"
+          subtitle="The highest rated of the catalog"
         />
         <FlatList
           data={featured}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingLeft: 20 }}
+          contentContainerStyle={{ paddingLeft: 24 }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <FeaturedCard movie={item} width={FEATURED_CARD_WIDTH} />
@@ -85,25 +90,25 @@ export default function HomeScreen() {
 
         {/* Trending */}
         <SectionHeader
-          title="Trending Now"
+          title="Now Showing"
           subtitle="Latest releases"
         />
         <FlatList
           data={trending}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingLeft: 20, gap: 12 }}
+          contentContainerStyle={{ paddingLeft: 24, gap: 16 }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <MovieCard movie={item} />}
         />
 
         {/* Browse by genre */}
-        <SectionHeader title="Browse by Genre" />
+        <SectionHeader title="By Genre" />
         <FlatList
           data={GENRES}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingLeft: 20 }}
+          contentContainerStyle={{ paddingLeft: 24 }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <GenreChip
@@ -123,7 +128,7 @@ export default function HomeScreen() {
               data={byGenre}
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingLeft: 20, gap: 12 }}
+              contentContainerStyle={{ paddingLeft: 24, gap: 16 }}
               keyExtractor={(item) => item.id}
               renderItem={({ item }) => <MovieCard movie={item} />}
             />
@@ -132,14 +137,14 @@ export default function HomeScreen() {
 
         {/* Recommended */}
         <SectionHeader
-          title="You Might Like"
-          subtitle="Based on top ratings"
+          title="Recommended"
+          subtitle="Selected for you"
         />
         <FlatList
           data={[...featured].reverse()}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingLeft: 20, gap: 12 }}
+          contentContainerStyle={{ paddingLeft: 24, gap: 16 }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <MovieCard movie={item} />}
         />
@@ -150,29 +155,46 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 4,
-  },
-  greeting: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    marginBottom: 2,
-  },
-  appName: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
+  masthead: {
+    paddingHorizontal: 24,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
     marginBottom: 16,
   },
+  mastheadTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  kicker: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2.5,
+  },
+  wordmark: {
+    fontSize: 96,
+    fontFamily: "Fraunces_900Black",
+    letterSpacing: -4,
+    lineHeight: 96,
+    marginVertical: 4,
+  },
+  tagline: {
+    fontSize: 14,
+    fontFamily: "Fraunces_400Regular",
+    fontStyle: "italic",
+    marginTop: 4,
+  },
   searchBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginHorizontal: 24,
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 0.5,
+    paddingVertical: 14,
+    borderWidth: 1,
   },
   searchText: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Inter_500Medium",
   },
 });

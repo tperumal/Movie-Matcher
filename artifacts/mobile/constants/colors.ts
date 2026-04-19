@@ -1,63 +1,40 @@
+const palette = {
+  text: "#0a0a0a",
+  tint: "#D9381E",
+
+  background: "#F2EDE3",
+  foreground: "#0a0a0a",
+
+  card: "#EAE3D5",
+  cardForeground: "#0a0a0a",
+
+  primary: "#0a0a0a",
+  primaryForeground: "#F2EDE3",
+
+  secondary: "#E5DECF",
+  secondaryForeground: "#0a0a0a",
+
+  muted: "#E5DECF",
+  mutedForeground: "#6b6253",
+
+  accent: "#D9381E",
+  accentForeground: "#F2EDE3",
+
+  destructive: "#D9381E",
+  destructiveForeground: "#F2EDE3",
+
+  border: "#1a1a1a",
+  input: "#1a1a1a",
+
+  fresh: "#D9381E",
+  rotten: "#5B6B3F",
+  audience: "#E8A838",
+};
+
 const colors = {
-  light: {
-    text: "#f5f5f0",
-    tint: "#E8A838",
-
-    background: "#0c0c10",
-    foreground: "#f5f5f0",
-
-    card: "#17171d",
-    cardForeground: "#f5f5f0",
-
-    primary: "#E8A838",
-    primaryForeground: "#0c0c10",
-
-    secondary: "#1e1e26",
-    secondaryForeground: "#c0bfb8",
-
-    muted: "#1e1e26",
-    mutedForeground: "#7a7875",
-
-    accent: "#C45E1E",
-    accentForeground: "#f5f5f0",
-
-    destructive: "#e05454",
-    destructiveForeground: "#f5f5f0",
-
-    border: "#2a2a35",
-    input: "#2a2a35",
-  },
-
-  dark: {
-    text: "#f5f5f0",
-    tint: "#E8A838",
-
-    background: "#0c0c10",
-    foreground: "#f5f5f0",
-
-    card: "#17171d",
-    cardForeground: "#f5f5f0",
-
-    primary: "#E8A838",
-    primaryForeground: "#0c0c10",
-
-    secondary: "#1e1e26",
-    secondaryForeground: "#c0bfb8",
-
-    muted: "#1e1e26",
-    mutedForeground: "#7a7875",
-
-    accent: "#C45E1E",
-    accentForeground: "#f5f5f0",
-
-    destructive: "#e05454",
-    destructiveForeground: "#f5f5f0",
-
-    border: "#2a2a35",
-    input: "#2a2a35",
-  },
-
-  radius: 12,
+  light: palette,
+  dark: palette,
+  radius: 0,
 };
 
 export default colors;

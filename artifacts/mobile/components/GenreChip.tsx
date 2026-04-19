@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 
@@ -20,21 +19,15 @@ export function GenreChip({ genre, selected, onPress }: Props) {
       style={[
         styles.chip,
         {
-          borderRadius: colors.radius / 1.5,
-          backgroundColor: selected ? genre.color : colors.secondary,
-          borderColor: selected ? genre.color : colors.border,
+          backgroundColor: selected ? colors.foreground : "transparent",
+          borderColor: colors.border,
         },
       ]}
     >
-      <Ionicons
-        name={genre.icon as any}
-        size={14}
-        color={selected ? "#fff" : colors.mutedForeground}
-      />
       <Text
         style={[
           styles.label,
-          { color: selected ? "#fff" : colors.mutedForeground },
+          { color: selected ? colors.background : colors.foreground },
         ]}
       >
         {genre.name}
@@ -45,16 +38,15 @@ export function GenreChip({ genre, selected, onPress }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     marginRight: 8,
-    borderWidth: 0.5,
+    borderWidth: 1,
   },
   label: {
-    fontSize: 12,
-    fontFamily: "Inter_500Medium",
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
 });

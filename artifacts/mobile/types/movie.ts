@@ -18,4 +18,10 @@ export interface Genre {
   color: string;
 }
 
+export interface MovieScores {
+  tomatometer: number;
+  audience: number;
+  isFresh: boolean;
+}
+
 export type SortOption = "rating" | "year" | "title";

@@ -15,8 +15,8 @@ export function SectionHeader({ title, subtitle, linkTo }: Props) {
   const router = useRouter();
 
   return (
-    <View style={styles.row}>
-      <View>
+    <View style={[styles.row, { borderTopColor: colors.border }]}>
+      <View style={{ flex: 1 }}>
         <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
         {subtitle && (
           <Text style={[styles.sub, { color: colors.mutedForeground }]}>{subtitle}</Text>
@@ -24,7 +24,7 @@ export function SectionHeader({ title, subtitle, linkTo }: Props) {
       </View>
       {linkTo && (
         <Pressable onPress={() => router.push(linkTo as any)}>
-          <Text style={[styles.link, { color: colors.primary }]}>See all</Text>
+          <Text style={[styles.link, { color: colors.foreground }]}>See all →</Text>
         </Pressable>
       )}
     </View>
@@ -36,21 +36,28 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-end",
-    paddingHorizontal: 20,
-    marginBottom: 12,
-    marginTop: 24,
+    paddingHorizontal: 24,
+    marginBottom: 14,
+    marginTop: 36,
+    paddingTop: 16,
+    borderTopWidth: 1,
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontSize: 30,
+    fontFamily: "Fraunces_900Black",
+    letterSpacing: -1,
+    lineHeight: 34,
   },
   sub: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    marginTop: 1,
+    fontSize: 12,
+    fontFamily: "Fraunces_400Regular",
+    fontStyle: "italic",
+    marginTop: 4,
   },
   link: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
 });

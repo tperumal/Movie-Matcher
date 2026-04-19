@@ -13,9 +13,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ScoreBadge } from "@/components/ScoreBadge";
 import { useFavorites } from "@/context/FavoritesContext";
+import { useWatchlist } from "@/context/WatchlistContext";
 import { GENRES, MOVIES } from "@/data/movies";
 import { useColors } from "@/hooks/useColors";
+import { shareMovie } from "@/utils/share";
 
 export default function MovieDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +26,7 @@ export default function MovieDetailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isInWatchlist, toggleWatchlist } = useWatchlist();
 
   const movie = MOVIES.find((m) => m.id === id);
 
@@ -38,10 +42,16 @@ export default function MovieDetailScreen() {
   }
 
   const favored = isFavorite(movie.id);
+  const queued = isInWatchlist(movie.id);
 
   const handleFav = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     toggleFavorite(movie);
+  };
+
+  const handleWatch = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    toggleWatchlist(movie);
   };
 
   const movieGenres = GENRES.filter((g) => movie.genre.includes(g.id));
@@ -62,114 +72,135 @@ export default function MovieDetailScreen() {
         <View
           style={[
             styles.hero,
-            { backgroundColor: movie.posterColor },
+            { backgroundColor: movie.posterColor, borderBottomColor: colors.border },
           ]}
         >
           <LinearGradient
-            colors={["transparent", colors.background]}
+            colors={["rgba(0,0,0,0.4)", "transparent", "rgba(0,0,0,0.5)"]}
             style={StyleSheet.absoluteFill}
-            start={{ x: 0, y: 0.4 }}
+            start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
           />
-          {/* Back button */}
           <View style={[styles.topControls, { paddingTop: topPad + 8 }]}>
             <Pressable
               onPress={() => router.back()}
-              style={[styles.iconBtn, { backgroundColor: "rgba(0,0,0,0.4)" }]}
+              style={styles.iconBtn}
               hitSlop={8}
             >
-              <Ionicons name="arrow-back" size={20} color="#fff" />
+              <Ionicons name="arrow-back" size={20} color="#F2EDE3" />
             </Pressable>
             <Pressable
-              onPress={handleFav}
-              style={[styles.iconBtn, { backgroundColor: "rgba(0,0,0,0.4)" }]}
+              onPress={() => shareMovie(movie)}
+              style={styles.iconBtn}
               hitSlop={8}
             >
-              <Ionicons
-                name={favored ? "heart" : "heart-outline"}
-                size={20}
-                color={favored ? "#E8A838" : "#fff"}
-              />
+              <Ionicons name="share-outline" size={20} color="#F2EDE3" />
             </Pressable>
           </View>
-
-          {/* Rating badge */}
-          <View style={styles.ratingBadge}>
-            <Ionicons name="star" size={16} color="#E8A838" />
-            <Text style={styles.ratingScore}>{movie.rating.toFixed(1)}</Text>
-            <Text style={styles.ratingMax}>/10</Text>
+          <View style={styles.heroBottom}>
+            <Text style={styles.heroKicker}>
+              {movie.year} · DIR. {movie.director.toUpperCase()}
+            </Text>
+            <Text style={styles.heroTitle}>{movie.title}</Text>
           </View>
         </View>
 
         {/* Content */}
         <View style={styles.content}>
+          {/* Score row */}
+          <View style={[styles.scoreSection, { borderBottomColor: colors.border }]}>
+            <ScoreBadge movie={movie} size="lg" />
+          </View>
+
           {/* Genre chips */}
           <View style={styles.genreRow}>
             {movieGenres.map((g) => (
               <View
                 key={g.id}
-                style={[styles.genreTag, { backgroundColor: g.color + "22", borderColor: g.color + "44" }]}
+                style={[styles.genreTag, { borderColor: colors.border }]}
               >
-                <Text style={[styles.genreTagText, { color: g.color }]}>
+                <Text style={[styles.genreTagText, { color: colors.foreground }]}>
                   {g.name}
                 </Text>
               </View>
             ))}
-          </View>
-
-          <Text style={[styles.title, { color: colors.foreground }]}>
-            {movie.title}
-          </Text>
-
-          {/* Meta row */}
-          <View style={styles.metaRow}>
-            <View style={styles.metaItem}>
-              <Ionicons name="calendar-outline" size={14} color={colors.mutedForeground} />
-              <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
-                {movie.year}
-              </Text>
-            </View>
-            <View style={styles.metaDivider} />
-            <View style={styles.metaItem}>
-              <Ionicons name="time-outline" size={14} color={colors.mutedForeground} />
-              <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
+            <View style={[styles.genreTag, { borderColor: colors.border }]}>
+              <Text style={[styles.genreTagText, { color: colors.foreground }]}>
                 {Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m
               </Text>
             </View>
           </View>
 
-          {/* Director */}
-          <View style={[styles.directorRow, { borderColor: colors.border }]}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>
-              DIRECTED BY
-            </Text>
-            <Text style={[styles.directorName, { color: colors.foreground }]}>
-              {movie.director}
-            </Text>
+          {/* Action buttons */}
+          <View style={styles.actionRow}>
+            <Pressable
+              onPress={handleWatch}
+              style={[
+                styles.actionBtn,
+                {
+                  backgroundColor: queued ? colors.foreground : "transparent",
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name={queued ? "bookmark" : "bookmark-outline"}
+                size={16}
+                color={queued ? colors.background : colors.foreground}
+              />
+              <Text
+                style={[
+                  styles.actionText,
+                  { color: queued ? colors.background : colors.foreground },
+                ]}
+              >
+                {queued ? "On Watchlist" : "+ Watchlist"}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={handleFav}
+              style={[
+                styles.actionBtn,
+                {
+                  backgroundColor: favored ? colors.accent : "transparent",
+                  borderColor: favored ? colors.accent : colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name={favored ? "heart" : "heart-outline"}
+                size={16}
+                color={favored ? colors.accentForeground : colors.foreground}
+              />
+              <Text
+                style={[
+                  styles.actionText,
+                  { color: favored ? colors.accentForeground : colors.foreground },
+                ]}
+              >
+                {favored ? "Favorited" : "Favorite"}
+              </Text>
+            </Pressable>
           </View>
 
           {/* Overview */}
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-            OVERVIEW
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>
+            SYNOPSIS
           </Text>
           <Text style={[styles.overview, { color: colors.foreground }]}>
             {movie.overview}
           </Text>
 
           {/* Cast */}
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 20 }]}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground, marginTop: 28 }]}>
             CAST
           </Text>
           <View style={styles.castList}>
             {movie.cast.map((actor) => (
               <View
                 key={actor}
-                style={[
-                  styles.castChip,
-                  { backgroundColor: colors.secondary, borderColor: colors.border },
-                ]}
+                style={[styles.castChip, { borderColor: colors.border }]}
               >
-                <Ionicons name="person-outline" size={12} color={colors.mutedForeground} />
                 <Text style={[styles.castName, { color: colors.foreground }]}>
                   {actor}
                 </Text>
@@ -177,71 +208,40 @@ export default function MovieDetailScreen() {
             ))}
           </View>
 
-          {/* Save button */}
-          <Pressable
-            onPress={handleFav}
-            style={[
-              styles.saveBtn,
-              {
-                backgroundColor: favored ? colors.secondary : colors.primary,
-                borderRadius: colors.radius,
-              },
-            ]}
-          >
-            <Ionicons
-              name={favored ? "heart" : "heart-outline"}
-              size={18}
-              color={favored ? colors.primary : colors.primaryForeground}
-            />
-            <Text
-              style={[
-                styles.saveBtnText,
-                { color: favored ? colors.primary : colors.primaryForeground },
-              ]}
-            >
-              {favored ? "Saved to Favorites" : "Add to Favorites"}
-            </Text>
-          </Pressable>
-
           {/* Similar movies */}
           {similar.length > 0 && (
             <>
-              <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 28 }]}>
-                SIMILAR MOVIES
+              <Text style={[styles.sectionLabel, { color: colors.foreground, marginTop: 36 }]}>
+                ALSO OF INTEREST
               </Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+                contentContainerStyle={{ gap: 14, paddingBottom: 4 }}
               >
-                {similar.map((m) => {
-                  return (
-                    <Pressable
-                      key={m.id}
-                      onPress={() => router.push(`/movie/${m.id}`)}
-                      style={[
-                        styles.similarCard,
-                        { backgroundColor: m.posterColor, borderRadius: colors.radius / 1.5 },
-                      ]}
-                    >
-                      <LinearGradient
-                        colors={["transparent", "rgba(0,0,0,0.85)"]}
-                        style={StyleSheet.absoluteFill}
-                        start={{ x: 0, y: 0.3 }}
-                        end={{ x: 0, y: 1 }}
-                      />
-                      <View style={styles.similarInfo}>
-                        <Text style={styles.similarTitle} numberOfLines={2}>
-                          {m.title}
-                        </Text>
-                        <View style={styles.similarRating}>
-                          <Ionicons name="star" size={9} color="#E8A838" />
-                          <Text style={styles.similarRatingText}>{m.rating.toFixed(1)}</Text>
-                        </View>
-                      </View>
-                    </Pressable>
-                  );
-                })}
+                {similar.map((m) => (
+                  <Pressable
+                    key={m.id}
+                    onPress={() => router.push(`/movie/${m.id}`)}
+                    style={[
+                      styles.similarCard,
+                      { backgroundColor: m.posterColor, borderColor: colors.border },
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={["transparent", "rgba(0,0,0,0.85)"]}
+                      style={StyleSheet.absoluteFill}
+                      start={{ x: 0, y: 0.3 }}
+                      end={{ x: 0, y: 1 }}
+                    />
+                    <View style={styles.similarInfo}>
+                      <Text style={styles.similarTitle} numberOfLines={2}>
+                        {m.title}
+                      </Text>
+                      <Text style={styles.similarYear}>{m.year}</Text>
+                    </View>
+                  </Pressable>
+                ))}
               </ScrollView>
             </>
           )}
@@ -255,8 +255,9 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   hero: {
-    height: 320,
+    height: 480,
     justifyContent: "space-between",
+    borderBottomWidth: 1,
   },
   topControls: {
     flexDirection: "row",
@@ -265,107 +266,85 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.4)",
   },
-  ratingBadge: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    alignSelf: "flex-end",
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    gap: 4,
+  heroBottom: {
+    paddingHorizontal: 24,
+    paddingBottom: 28,
   },
-  ratingScore: {
-    fontSize: 42,
-    fontFamily: "Inter_700Bold",
-    color: "#E8A838",
-    lineHeight: 48,
+  heroKicker: {
+    fontSize: 11,
+    color: "rgba(242,237,227,0.85)",
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2,
+    marginBottom: 8,
   },
-  ratingMax: {
-    fontSize: 16,
-    color: "rgba(255,255,255,0.5)",
-    fontFamily: "Inter_400Regular",
+  heroTitle: {
+    fontSize: 48,
+    color: "#F2EDE3",
+    fontFamily: "Fraunces_900Black",
+    letterSpacing: -1.5,
+    lineHeight: 52,
   },
   content: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
+    paddingHorizontal: 24,
+  },
+  scoreSection: {
+    paddingVertical: 24,
+    borderBottomWidth: 1,
   },
   genreRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
-    marginBottom: 10,
+    gap: 8,
+    marginTop: 20,
+    marginBottom: 20,
   },
   genreTag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 0.5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderWidth: 1,
   },
   genreTagText: {
     fontSize: 10,
     fontFamily: "Inter_600SemiBold",
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 1.2,
   },
-  title: {
-    fontSize: 26,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.3,
-    lineHeight: 32,
-    marginBottom: 10,
-  },
-  metaRow: {
+  actionRow: {
     flexDirection: "row",
-    alignItems: "center",
     gap: 10,
-    marginBottom: 16,
+    marginBottom: 28,
   },
-  metaItem: {
+  actionBtn: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-  },
-  metaText: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  metaDivider: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: "#555",
-  },
-  directorRow: {
+    justifyContent: "center",
+    gap: 6,
     paddingVertical: 14,
-    borderTopWidth: 0.5,
-    borderBottomWidth: 0.5,
-    marginBottom: 20,
+    borderWidth: 1,
   },
-  label: {
-    fontSize: 9,
-    fontFamily: "Inter_500Medium",
-    letterSpacing: 1.5,
-    marginBottom: 3,
-  },
-  directorName: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+  actionText: {
+    fontSize: 12,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
   sectionLabel: {
-    fontSize: 9,
-    fontFamily: "Inter_500Medium",
-    letterSpacing: 1.5,
-    marginBottom: 8,
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 2,
+    marginBottom: 12,
   },
   overview: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 22,
+    fontSize: 17,
+    fontFamily: "Fraunces_400Regular",
+    lineHeight: 26,
   },
   castList: {
     flexDirection: "row",
@@ -373,55 +352,35 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   castChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 0.5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderWidth: 1,
   },
   castName: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  saveBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-    marginTop: 24,
-    borderWidth: 0,
-  },
-  saveBtnText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_500Medium",
   },
   similarCard: {
-    width: 120,
-    height: 170,
+    width: 140,
+    height: 200,
     overflow: "hidden",
     justifyContent: "flex-end",
-    padding: 8,
+    padding: 10,
+    borderWidth: 1,
   },
   similarInfo: {
-    gap: 3,
+    gap: 4,
   },
   similarTitle: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-    color: "#fff",
-    lineHeight: 15,
+    fontSize: 14,
+    fontFamily: "Fraunces_700Bold",
+    color: "#F2EDE3",
+    lineHeight: 17,
   },
-  similarRating: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-  },
-  similarRatingText: {
+  similarYear: {
     fontSize: 10,
-    color: "#E8A838",
-    fontFamily: "Inter_600SemiBold",
+    color: "rgba(242,237,227,0.7)",
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 1,
   },
 });

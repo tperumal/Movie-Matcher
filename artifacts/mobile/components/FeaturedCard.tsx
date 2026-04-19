@@ -10,7 +10,9 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
+import { ScoreBadge } from "@/components/ScoreBadge";
 import { useFavorites } from "@/context/FavoritesContext";
+import { useWatchlist } from "@/context/WatchlistContext";
 import { useColors } from "@/hooks/useColors";
 import type { Movie } from "@/types/movie";
 
@@ -23,6 +25,7 @@ export function FeaturedCard({ movie, width }: Props) {
   const colors = useColors();
   const router = useRouter();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isInWatchlist, toggleWatchlist } = useWatchlist();
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -41,7 +44,13 @@ export function FeaturedCard({ movie, width }: Props) {
     toggleFavorite(movie);
   };
 
+  const handleWatch = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    toggleWatchlist(movie);
+  };
+
   const favored = isFavorite(movie.id);
+  const queued = isInWatchlist(movie.id);
 
   return (
     <Animated.View style={[animatedStyle, { width, marginRight: 16 }]}>
@@ -49,41 +58,46 @@ export function FeaturedCard({ movie, width }: Props) {
         <View
           style={[
             styles.card,
-            { backgroundColor: movie.posterColor, borderRadius: colors.radius },
+            { backgroundColor: movie.posterColor, borderColor: colors.border },
           ]}
         >
           <LinearGradient
-            colors={["transparent", "rgba(0,0,0,0.92)"]}
+            colors={["transparent", "rgba(0,0,0,0.85)"]}
             style={StyleSheet.absoluteFill}
-            start={{ x: 0, y: 0.3 }}
+            start={{ x: 0, y: 0.35 }}
             end={{ x: 0, y: 1 }}
           />
           <View style={styles.topRow}>
-            <View style={styles.badge}>
-              <Ionicons name="star" size={10} color="#E8A838" />
-              <Text style={styles.badgeText}>{movie.rating.toFixed(1)}</Text>
+            <Text style={styles.featuredTag}>FEATURED</Text>
+            <View style={styles.actions}>
+              <Pressable onPress={handleWatch} hitSlop={8} style={styles.iconBtn}>
+                <Ionicons
+                  name={queued ? "bookmark" : "bookmark-outline"}
+                  size={18}
+                  color="#F2EDE3"
+                />
+              </Pressable>
+              <Pressable onPress={handleFav} hitSlop={8} style={styles.iconBtn}>
+                <Ionicons
+                  name={favored ? "heart" : "heart-outline"}
+                  size={18}
+                  color="#F2EDE3"
+                />
+              </Pressable>
             </View>
-            <Pressable onPress={handleFav} hitSlop={12}>
-              <Ionicons
-                name={favored ? "heart" : "heart-outline"}
-                size={22}
-                color={favored ? "#E8A838" : "#fff"}
-              />
-            </Pressable>
           </View>
           <View style={styles.bottom}>
-            <Text style={styles.genre}>
+            <Text style={styles.kicker}>
               {movie.genre.slice(0, 2).join(" · ").toUpperCase()}
             </Text>
             <Text style={styles.title} numberOfLines={2}>
               {movie.title}
             </Text>
-            <View style={styles.meta}>
-              <Text style={styles.metaText}>{movie.year}</Text>
-              <View style={styles.dot} />
-              <Text style={styles.metaText}>{movie.runtime}m</Text>
-              <View style={styles.dot} />
-              <Text style={styles.metaText}>{movie.director}</Text>
+            <Text style={styles.meta}>
+              {movie.year} · DIR. {movie.director.toUpperCase()}
+            </Text>
+            <View style={styles.scoreWrap}>
+              <ScoreBadge movie={movie} size="md" onDark />
             </View>
           </View>
         </View>
@@ -94,60 +108,61 @@ export function FeaturedCard({ movie, width }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    height: 280,
+    height: 420,
     overflow: "hidden",
     justifyContent: "space-between",
-    padding: 16,
+    padding: 18,
+    borderWidth: 1,
   },
   topRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(0,0,0,0.5)",
+  featuredTag: {
+    fontSize: 10,
+    color: "#F2EDE3",
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 2.5,
+    backgroundColor: "rgba(0,0,0,0.4)",
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 20,
   },
-  badgeText: {
-    color: "#E8A838",
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
+  actions: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  iconBtn: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.4)",
   },
   bottom: {
-    gap: 4,
+    gap: 6,
   },
-  genre: {
-    fontSize: 9,
-    color: "rgba(255,255,255,0.6)",
-    letterSpacing: 1.5,
-    fontFamily: "Inter_500Medium",
+  kicker: {
+    fontSize: 10,
+    color: "rgba(242,237,227,0.7)",
+    letterSpacing: 2,
+    fontFamily: "Inter_600SemiBold",
   },
   title: {
-    fontSize: 22,
-    color: "#fff",
-    fontFamily: "Inter_700Bold",
-    lineHeight: 28,
+    fontSize: 36,
+    color: "#F2EDE3",
+    fontFamily: "Fraunces_900Black",
+    lineHeight: 40,
+    letterSpacing: -1,
   },
   meta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
+    fontSize: 11,
+    color: "rgba(242,237,227,0.7)",
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 1,
     marginTop: 2,
   },
-  metaText: {
-    fontSize: 11,
-    color: "rgba(255,255,255,0.55)",
-    fontFamily: "Inter_400Regular",
-  },
-  dot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: "rgba(255,255,255,0.3)",
+  scoreWrap: {
+    marginTop: 10,
   },
 });

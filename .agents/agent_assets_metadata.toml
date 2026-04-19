@@ -5,7 +5,7 @@ outputs = []
 id = "CDs-P6VwJRFsUi3cKf2Ux"
 uri = "file://artifacts/mobile/assets/images/icon.png"
 type = "image"
-title = "generated_image"
+title = "B24 app icon"
 
 [[generated]]
 id = "MQykGUFS-6Jx4RwpdgLgy"

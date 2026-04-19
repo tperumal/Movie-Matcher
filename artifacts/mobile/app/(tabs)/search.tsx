@@ -41,19 +41,20 @@ export default function SearchScreen() {
         style={[
           styles.header,
           {
-            paddingTop: topPad + 16,
+            paddingTop: topPad + 20,
             borderBottomColor: colors.border,
           },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>Discover</Text>
+        <Text style={[styles.kicker, { color: colors.foreground }]}>SECTION II</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Discover.</Text>
         <View
           style={[
             styles.searchRow,
-            { backgroundColor: colors.secondary, borderColor: colors.border },
+            { borderColor: colors.border },
           ]}
         >
-          <Ionicons name="search" size={18} color={colors.mutedForeground} />
+          <Ionicons name="search" size={18} color={colors.foreground} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -65,7 +66,7 @@ export default function SearchScreen() {
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery("")} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color={colors.mutedForeground} />
+              <Ionicons name="close-circle" size={18} color={colors.foreground} />
             </Pressable>
           )}
         </View>
@@ -73,7 +74,7 @@ export default function SearchScreen() {
           data={GENRES}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingVertical: 8 }}
+          contentContainerStyle={{ paddingVertical: 12 }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <GenreChip
@@ -93,15 +94,17 @@ export default function SearchScreen() {
         numColumns={2}
         contentContainerStyle={[
           styles.grid,
-          { paddingBottom: 100 + bottomPad },
+          { paddingBottom: 110 + bottomPad },
         ]}
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Ionicons name="film-outline" size={48} color={colors.mutedForeground} />
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+              Nothing found.
+            </Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              No movies found
+              Try another title.
             </Text>
           </View>
         }
@@ -116,43 +119,54 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingBottom: 4,
-    borderBottomWidth: 0.5,
+    borderBottomWidth: 1,
+  },
+  kicker: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2.5,
+    marginBottom: 4,
   },
   title: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
-    marginBottom: 12,
+    fontSize: 56,
+    fontFamily: "Fraunces_900Black",
+    letterSpacing: -2,
+    lineHeight: 60,
+    marginBottom: 16,
   },
   searchRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 12,
-    borderWidth: 0.5,
+    paddingVertical: 12,
+    borderWidth: 1,
   },
   input: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Inter_500Medium",
   },
   grid: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 12,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    gap: 20,
   },
   row: {
-    gap: 12,
+    gap: 16,
     justifyContent: "space-between",
   },
   empty: {
     alignItems: "center",
-    paddingTop: 60,
-    gap: 10,
+    paddingTop: 80,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 28,
+    fontFamily: "Fraunces_700Bold",
+    letterSpacing: -0.5,
   },
   emptyText: {
     fontSize: 14,
