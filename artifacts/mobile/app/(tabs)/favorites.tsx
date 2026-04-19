@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import React, { useMemo } from "react";
 import {
   FlatList,
   Platform,
@@ -11,14 +11,19 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MovieCard } from "@/components/MovieCard";
+import { SortMenu } from "@/components/SortMenu";
 import { useFavorites } from "@/context/FavoritesContext";
 import { useColors } from "@/hooks/useColors";
+import { useSortPreference } from "@/hooks/useSortPreference";
 import { shareList } from "@/utils/share";
+import { sortMovies } from "@/utils/sort";
 
 export default function FavoritesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { favorites } = useFavorites();
+  const [sortKey, setSortKey] = useSortPreference("@cinematch_favorites_sort");
+  const sorted = useMemo(() => sortMovies(favorites, sortKey), [favorites, sortKey]);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -39,7 +44,7 @@ export default function FavoritesScreen() {
           <Text style={[styles.title, { color: colors.foreground }]}>Favorites.</Text>
           {favorites.length > 0 && (
             <Pressable
-              onPress={() => shareList("Favorites", favorites)}
+              onPress={() => shareList("Favorites", sorted)}
               style={[styles.shareBtn, { borderColor: colors.border }]}
               hitSlop={8}
             >
@@ -52,6 +57,11 @@ export default function FavoritesScreen() {
           <Text style={[styles.count, { color: colors.mutedForeground }]}>
             {favorites.length} {favorites.length === 1 ? "title" : "titles"} saved
           </Text>
+        )}
+        {favorites.length > 1 && (
+          <View style={styles.sortRow}>
+            <SortMenu value={sortKey} onChange={setSortKey} />
+          </View>
         )}
       </View>
 
@@ -66,7 +76,7 @@ export default function FavoritesScreen() {
         </View>
       ) : (
         <FlatList
-          data={favorites}
+          data={sorted}
           keyExtractor={(item) => item.id}
           numColumns={2}
           contentContainerStyle={[
@@ -127,6 +137,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     marginTop: 6,
+  },
+  sortRow: {
+    marginTop: 14,
   },
   grid: {
     paddingHorizontal: 24,

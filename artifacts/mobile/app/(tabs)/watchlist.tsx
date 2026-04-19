@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import React, { useMemo } from "react";
 import {
   FlatList,
   Platform,
@@ -11,14 +11,19 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MovieCard } from "@/components/MovieCard";
+import { SortMenu } from "@/components/SortMenu";
 import { useWatchlist } from "@/context/WatchlistContext";
 import { useColors } from "@/hooks/useColors";
+import { useSortPreference } from "@/hooks/useSortPreference";
 import { shareList } from "@/utils/share";
+import { sortMovies } from "@/utils/sort";
 
 export default function WatchlistScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { watchlist } = useWatchlist();
+  const [sortKey, setSortKey] = useSortPreference("@b24_watchlist_sort");
+  const sorted = useMemo(() => sortMovies(watchlist, sortKey), [watchlist, sortKey]);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -39,7 +44,7 @@ export default function WatchlistScreen() {
           <Text style={[styles.title, { color: colors.foreground }]}>Watchlist.</Text>
           {watchlist.length > 0 && (
             <Pressable
-              onPress={() => shareList("Watchlist", watchlist)}
+              onPress={() => shareList("Watchlist", sorted)}
               style={[styles.shareBtn, { borderColor: colors.border }]}
               hitSlop={8}
             >
@@ -52,6 +57,11 @@ export default function WatchlistScreen() {
           <Text style={[styles.count, { color: colors.mutedForeground }]}>
             {watchlist.length} {watchlist.length === 1 ? "title" : "titles"} to watch
           </Text>
+        )}
+        {watchlist.length > 1 && (
+          <View style={styles.sortRow}>
+            <SortMenu value={sortKey} onChange={setSortKey} />
+          </View>
         )}
       </View>
 
@@ -66,7 +76,7 @@ export default function WatchlistScreen() {
         </View>
       ) : (
         <FlatList
-          data={watchlist}
+          data={sorted}
           keyExtractor={(item) => item.id}
           numColumns={2}
           contentContainerStyle={[
@@ -127,6 +137,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     marginTop: 6,
+  },
+  sortRow: {
+    marginTop: 14,
   },
   grid: {
     paddingHorizontal: 24,
